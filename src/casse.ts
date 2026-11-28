@@ -2,7 +2,7 @@
  * Les noms propres que les sources ecrivent EN CAPITALES.
  *
  * Le Geoportail rend « PLUI GRAND-ORLY SEINE BIEVRE », la Base Adresse
- * Nationale a rendu « VITRY-SUR-SEINE » avant sa refonte, et le fichier des
+ * Nationale a rendu « IVRY-SUR-SEINE » avant sa refonte, et le fichier des
  * ventes ecrit « QUAI DE CONTI ». Repris tels quels dans une phrase, ces noms
  * CRIENT, et un titre de page qui crie se remarque avant ce qu'il dit.
  *

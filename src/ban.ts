@@ -67,7 +67,7 @@ export interface Voie {
 	 *
 	 * ET C EST BIEN CE CADRE-LA, PAS L ETENDUE DES NUMEROS. Mesure du meme jour :
 	 * rue du College, les huit numeros tiennent dans 22 x 112 m quand la boite
-	 * fait 120 x 221 m ; une voie de Vitry, 46 x 632 m contre 139 x 730 m. La
+	 * fait 120 x 221 m ; une voie de banlieue, 46 x 632 m contre 139 x 730 m. La
 	 * BAN pose donc une cinquantaine de metres autour des adresses, ce qui est
 	 * exactement ce qu il faut pour que les parcelles de bord soient entieres.
 	 * Cadrer au plus juste sur les numeros rendrait une bande trop etroite pour
@@ -172,7 +172,7 @@ export function parcelleDeclaree(brut: unknown, insee: string): string | null {
 	const queue = brut.slice(-9);
 	/*
 	 * La TETE porte le departement et le code de la commune, dans un ordre qui
-	 * varie ("490353", "940810") : une reference d'une autre commune
+	 * varie ("330630", "310395") : une reference d'une autre commune
 	 * designerait ici un autre terrain sous le meme numero. Elle se refuse
 	 * plutot que de se rattacher a la page.
 	 */
@@ -351,7 +351,7 @@ export interface VoieProche {
  * La voie la plus proche d'un point.
  *
  * Le geocodeur inverse rend l'ADRESSE la plus proche, dont l'identifiant porte
- * la voie : `94081_7190_00029` donne `94081_7190`. On ne demande donc pas
+ * la voie : `75056_2259_00029` donne `75056_2259`. On ne demande donc pas
  * `type=street`, qui rendrait le centre d'une voie voisine plutot que le
  * numero d'en face.
  */

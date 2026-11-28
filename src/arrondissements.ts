@@ -41,7 +41,7 @@ export const estUnArrondissement = (insee: string): boolean => arrondissementDe(
 /**
  * La commune dont un code est une subdivision, ou le code lui-meme.
  *
- * `75102` rend `75056`, `94081` se rend lui-meme. C'est le geste a poser
+ * `75102` rend `75056`, `33063` se rend lui-meme. C'est le geste a poser
  * devant TOUTE source qui ne connait que les trois villes, et il y en a plus
  * d'une : le plan cadastral (`communeDuCadastre`), et les arretes de
  * catastrophe naturelle de Georisques, mesures le 2026-09-08 - `75102` rend

@@ -4,7 +4,7 @@
  * LE PIEGE, mesure le 2026-09-04 : `?lon=&lat=` est accepte, rend 200, et
  * IGNORE les deux parametres. La reponse est alors la premiere page du
  * catalogue NATIONAL - la premiere parcelle recue etait a Charix, dans l'Ain,
- * pour un point de Vitry-sur-Seine. Seul `geom=<GeoJSON encode>` filtre.
+ * pour un point du Val-de-Marne. Seul `geom=<GeoJSON encode>` filtre.
  * Meme famille que le `?insee=` du Geoportail (`docs/geoportail.md`).
  *
  * `contenance` est la surface CADASTRALE, en metres carres. Elle est fiscale :
@@ -281,7 +281,7 @@ export async function parcellesDuCadre(
 /**
  * L'identifiant cadastral, ecrit comme il se lit.
  *
- * `94081000BQ0134` porte le code commune, un prefixe de commune absorbee, la
+ * `33063000BQ0134` porte le code commune, un prefixe de commune absorbee, la
  * section et le numero. Le prefixe `000` est le cas courant et ne s'affiche
  * pas ; un prefixe non nul signale une commune fusionnee et doit se voir.
  */
@@ -379,7 +379,7 @@ const parIdentifiant = (parcelles: readonly Parcelle[], idu: string): Parcelle |
  * AUTRE numero de la voie ne peut pas etre une parcelle de ce numero-ci.
  *
  * Ce n'est pas un seuil de part qui repare ca. Mesure du 2026-09-08 sur neuf
- * voies de neuf communes - Angers, Trelaze, Vitry, Renaze, Muret, Morlaix,
+ * voies de neuf communes - Angers, Renaze, Muret, Morlaix, deux banlieues,
  * Bordeaux, Lyon 1er, Lille - 970 numeros, 913 avec un batiment, 250 parcelles
  * secondaires :
  *
@@ -399,7 +399,7 @@ const parIdentifiant = (parcelles: readonly Parcelle[], idu: string): Parcelle |
  * parcelle de son voisin - celle-la meme que ce depot avait deja nommee de
  * travers le 2026-09-06.
  *
- * Mesure du 2026-09-06 sur quatorze numeros d'une voie de Vitry : neuf
+ * Mesure du 2026-09-06 sur quatorze numeros d'une voie de banlieue : neuf
  * repondent par le batiment, quatre par le point, un seul par le bord. Mesure
  * du 2026-09-07 sur 72 adresses de six communes : 11 en couvrent plusieurs.
  */
@@ -529,7 +529,7 @@ export function parcelleQuiContient(
  *
  * POURQUOI CE REPLI EXISTE : le point d'une adresse a la Base Adresse Nationale
  * est un point d'ENTREE, souvent pose sur la voie - et le domaine public n'est
- * pas cadastre. Sur une adresse de Vitry, aucune parcelle ne contient le
+ * pas cadastre. Sur une adresse de banlieue, aucune parcelle ne contient le
  * point, et le premier bloc de la page sortait vide alors que le zonage, lui,
  * repondait.
  *

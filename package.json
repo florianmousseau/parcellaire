@@ -1,7 +1,7 @@
 {
 	"name": "parcellaire",
-	"version": "0.1.0",
-	"description": "Les donnees publiques d'une parcelle francaise, et le calcul de son plan : Base Adresse Nationale, cadastre de l'IGN, Referentiel National des Batiments, fonds de la DGFiP et de l'IGN.",
+	"version": "0.1.1",
+	"description": "Public data for a French land parcel, and the drawing of its plan: Base Adresse Nationale, IGN cadastre, Referentiel National des Batiments, DGFiP and IGN map layers.",
 	"license": "MIT",
 	"author": "Florian Mousseau <florian.mousseau@gmail.com>",
 	"repository": {
@@ -45,6 +45,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"prepare": "tsc -p tsconfig.build.json",
+		"prepublishOnly": "npm run gate",
 		"check": "tsc --noEmit",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",

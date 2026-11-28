@@ -150,7 +150,7 @@ export const FONDS: readonly Definition[] = [
  * elles, sont faites pour etre completes.
  *
  * ET ELLES NE LE SONT PAS TOUJOURS. Mesure du 2026-09-08 : `1980-1995` rend
- * une image VIDE a Paris 2e et a Vitry-sur-Seine, et une image PLEINE a
+ * une image VIDE a Paris 2e et en petite couronne, et une image PLEINE a
  * Renaze. Une couche presente aux capacites ne prouve donc rien sur un point
  * donne : c'est a l'appelant de sonder (`urlDeLaSonde`) avant de proposer un
  * cran, et de dire celui qui ne repond pas plutot que de le cacher.
