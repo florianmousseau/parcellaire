@@ -7,7 +7,7 @@
  * jamais dire lequel est le numero 11. Le RNB, lui, est bati sur ce lien-la :
  * il rend un batiment PAR CLE D'ADRESSE.
  *
- * CE QUE CA REPARE, mesure le 2026-09-06 sur une adresse de Vitry-sur-Seine.
+ * CE QUE CA REPARE, mesure le 2026-09-06 sur une adresse de petite couronne.
  * Le point d'une adresse est un point d'ENTREE, pose sur la voie, et le domaine
  * public n'est pas cadastre : aucune parcelle ne le contient. La page nommait
  * alors la parcelle la plus proche, et se trompait de parcelle - une voisine de
@@ -77,7 +77,7 @@ export const CLE_BAN = /^\d[\dAB]\d{3}_[0-9a-z]+_\d+/i;
 /**
  * LA PART DU BATIMENT SOUS LAQUELLE UNE PARCELLE N'EST PLUS LA SIENNE.
  *
- * Releve du 2026-09-07 sur 72 adresses de six communes - Trelaze, Vitry,
+ * Releve du 2026-09-07 sur 72 adresses de six communes, du bourg a la metropole, dont
  * Muret, Renaze, Morlaix, Bordeaux - soit 140 couples batiment-parcelle. La
  * distribution est franchement a deux bosses :
  *

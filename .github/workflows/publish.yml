@@ -1,0 +1,81 @@
+# Publish to npm.
+#
+# Manual, deliberately: a release goes out when somebody decides it does, and a
+# tag is often pushed only to see what CI says. It publishes a TAG, never a
+# branch, so the code on the registry is the commit the tag names.
+#
+# Authenticated by OIDC (npm trusted publishing), not by a secret: npmjs.com
+# names this repository and this workflow FILE as allowed to publish this
+# package. Renaming this file, or moving the job into another workflow, revokes
+# that permission until the trusted publisher is updated to match.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish, with the v prefix (e.g. v0.1.1).
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # the claim that authenticates this run to the registry
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      # No `registry-url`: it writes an .npmrc carrying an auth line, which is
+      # precisely what stops npm from reaching for OIDC.
+      #
+      # Node 24, as in gate.yml: `prepublishOnly` replays the gate, and the
+      # tests need a runtime that strips types.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Trusted publishing needs npm 11.5.1+. Pinned exactly, and installed
+      # without its lifecycle scripts: this is the tool that speaks for this
+      # repository to the registry.
+      - run: npm install -g --ignore-scripts npm@11.19.0
+
+      - name: which npm publishes, and can it ask for a token
+        run: |
+          echo "npm $(npm --version) at $(command -v npm)"
+          if [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then
+            echo "::error::no OIDC request URL in this job - id-token: write is missing or the runner did not mint one."
+            exit 1
+          fi
+
+      - run: npm ci --ignore-scripts
+
+      # A version is never unpublished, so a tag that does not match the
+      # version in the tree burns a number. Checked before anything else.
+      - name: the tag and package.json agree
+        # Through `env`, not inline: an expression inside a `run:` block is
+        # substituted into the script before bash reads it.
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          tagged="${TAG#v}"
+          declared=$(node -p "require('./package.json').version")
+          if [ "$tagged" != "$declared" ]; then
+            echo "::error::tag $tagged, package.json $declared - one of them is wrong."
+            exit 1
+          fi
+
+      # `prepublishOnly` runs the gate and `prepare` builds dist. No
+      # `--provenance` flag: npm attaches provenance by itself when the
+      # repository allows it, and the flag would fail the publish when it
+      # does not.
+      - name: publish
+        env:
+          NPM_CONFIG_LOGLEVEL: verbose
+        run: npm publish --access public

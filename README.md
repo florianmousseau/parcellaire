@@ -33,7 +33,7 @@ public APIs with `fetch`, and works on any runtime that has it.
 ## Install
 
 ```bash
-npm install github:florianmousseau/parcellaire
+npm install parcellaire
 ```
 
 Node 20 or later.

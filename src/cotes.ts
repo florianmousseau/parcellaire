@@ -116,7 +116,7 @@ export const COTE_MINIMALE = 1.2;
  * plusieurs cotes sur une meme longueur, puis plus de cote, puis re une cote »*.
  * La remarque est juste, et ce n'est pas un defaut d'affichage : le trait cadastral pose
  * des sommets intermediaires SUR une limite droite - une maison de vingt metres
- * a Vitry en portait douze la ou l'oeil en voit quatre. Chaque morceau recevait
+ * en portait douze la ou l'oeil en voit quatre. Chaque morceau recevait
  * sa cote, et les plus courts, ecartes, laissaient des trous.
  *
  * On fusionne donc les segments qui suivent la meme droite, et la mesure est
@@ -316,10 +316,10 @@ export interface Mesures {
 	 * Les deux ont ete confondus jusqu'au 2026-09-17, et l'ecart n'est pas
 	 * theorique : `COTE_MINIMALE` ecarte du DESSIN les limites trop courtes
 	 * pour porter un chiffre lisible, et elles sortaient du TOTAL avec lui.
-	 * Mesure sur 1 778 anneaux (Vitry 0A et 0E, Toulouse AC, Lille AB,
+	 * Mesure sur 1 778 anneaux (deux sections de banlieue, Toulouse AC, Lille AB,
 	 * Marseille 0B) : 6 a 12 % des parcelles portent au moins une limite fondue
 	 * de moins de 1,20 m, et leur perimetre publie manquait 1 m en median,
-	 * jusqu'a 13,5 m. La parcelle E 71 de Vitry annoncait 50,45 m pour 54,59 m
+	 * jusqu'a 13,5 m. Une parcelle annoncait 50,45 m pour 54,59 m
 	 * de tour, soit 7,6 % de moins.
 	 *
 	 * Ce qui tranche : `aire` se calcule sur l'anneau ENTIER, donc le perimetre

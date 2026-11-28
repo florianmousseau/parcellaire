@@ -15,9 +15,11 @@ everything below:
   protection and secret scanning are on; do not turn them off to get a push
   through.
 
-The package is not published on npm today (`0.1.0`, `files: ["dist"]`). The day
-it is, a burned version number is never reclaimed: bump the LAST digit, and in
-doubt it is a patch.
+The package is published on npm as `parcellaire` (`files: ["dist"]`), by
+`.github/workflows/publish.yml` dispatched with a tag, through npm trusted
+publishing: no token anywhere. A burned version number is never reclaimed: bump
+the LAST digit, and in doubt it is a patch. What ships in `dist` is public
+forever, comments included: no private address, street or parcel in a comment.
 
 ## Branches, commits, PRs
 

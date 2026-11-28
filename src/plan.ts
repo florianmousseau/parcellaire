@@ -223,8 +223,8 @@ export function cadreSurLObjet(
  * Releve du 2026-09-07 sur six adresses de six communes, part du grand cote du
  * dessin occupee par la ou les parcelles :
  *
- *     Bordeaux 7 %   Muret 17 %   Trelaze 19 %   Morlaix 20 %
- *     Vitry 30 %     Renaze 46 %
+ *     Bordeaux 7 %   Muret 17 %   Morlaix 20 %   Renaze 46 %
+ *     et deux communes de banlieue, 19 % et 30 %
  *
  * Cadre sur l'objet, cette part ne depend plus du hasard : 120 px de marge sur
  * les 640 du dessin laissent la parcelle occuper **63 %** du grand cote, et
