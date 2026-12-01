@@ -121,10 +121,30 @@ export const aBouge = (geste: Geste): boolean =>
  * A PARTIR DE LA, LE LECTEUR A DEMANDE UN CRAN. Les crans doublent : un seul
  * pas de molette, 1,2, retombe toujours sur le cran d'ou il part, et la vue
  * rechargee revenait a l'identique. Mesure dans un navigateur le 2026-12-01 :
- * la molette ne faisait rien. Un agrandissement net qui n'atteint pas le cran
- * voisin y mene donc quand meme, d'un seul cran.
+ * la molette ne faisait rien. Un agrandissement net mene donc au moins au
+ * premier cran qui change vraiment la largeur SERVIE.
+ *
+ * LA LARGEUR SERVIE, PAS SON CRAN LE PLUS PROCHE. Un dessin cadre sur ses
+ * parcelles n'est sur aucun cran : a 70 m de demi-largeur, le cran voisin du
+ * plus proche (50) etait 25, et un pas de molette sautait de 70 a 25.
  */
 const INTENTION = 1.15;
+/** En deca de cet ecart, un cran ne change pas ce qu'on voit du dessin servi. */
+const MEME_LARGEUR = 0.05;
+
+const cranVoulu = (demiServie: number, k: number, echelle: Echelle): number => {
+	const montre = niveauLePlusProche(demiServie / k, echelle);
+	const demi = echelle[montre] ?? demiServie;
+	if (k > INTENTION && demi >= demiServie * (1 - MEME_LARGEUR)) {
+		const plusSerre = echelle.findIndex((m) => m < demiServie * (1 - MEME_LARGEUR));
+		return plusSerre === -1 ? echelle.length - 1 : plusSerre;
+	}
+	if (k < 1 / INTENTION && demi <= demiServie * (1 + MEME_LARGEUR)) {
+		const plusLarge = echelle.findLastIndex((m) => m > demiServie * (1 + MEME_LARGEUR));
+		return plusLarge === -1 ? 0 : plusLarge;
+	}
+	return montre;
+};
 
 /**
  * LA VUE QUE LE GESTE DEMANDE, sur un dessin servi pour `cadre`.
@@ -142,16 +162,9 @@ export function vueDuGeste(
 ): Vue {
 	const qx = (0.5 - geste.tx) / geste.k;
 	const qy = (0.5 - geste.ty) / geste.k;
-	const servi = niveauLePlusProche(largeurMetres / 2, echelle);
-	const montre = niveauLePlusProche(largeurMetres / geste.k / 2, echelle);
-	let voisin = 0;
-	if (geste.k > INTENTION) voisin = 1;
-	else if (geste.k < 1 / INTENTION) voisin = -1;
-	const niveau =
-		montre === servi ? Math.min(echelle.length - 1, Math.max(0, servi + voisin)) : montre;
 	return {
 		lon: cadre.ouest + qx * (cadre.est - cadre.ouest),
 		lat: cadre.nord - qy * (cadre.nord - cadre.sud),
-		niveau
+		niveau: cranVoulu(largeurMetres / 2, geste.k, echelle)
 	};
 }
