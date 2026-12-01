@@ -157,6 +157,9 @@ export function parcellesRetenues(plots: unknown): ParcelleDuBatiment[] {
  * referentiel n'a pas encore couverte. Un referentiel qui ne repond pas LEVE,
  * avec sa cause : ce n'est pas une adresse sans batiment.
  */
+const surLeGlobe = (lon: unknown, lat: unknown): boolean =>
+	typeof lon === 'number' && typeof lat === 'number' && Math.abs(lon) <= 180 && Math.abs(lat) <= 90;
+
 export async function batimentDeLAdresse(cleBan: string): Promise<BatimentDeLAdresse | null> {
 	if (!CLE_BAN.test(cleBan)) return null;
 	const resultats = tableauDe(
@@ -167,7 +170,8 @@ export async function batimentDeLAdresse(cleBan: string): Promise<BatimentDeLAdr
 	for (const b of resultats) {
 		if (typeof b !== 'object' || b === null || b.status !== CONSTRUIT) continue;
 		const c = b.point?.coordinates;
-		if (!Array.isArray(c) || typeof c[0] !== 'number' || typeof c[1] !== 'number') continue;
+		// Fini et sur le globe : `1e309` se lit Infinity (audit Codex du 2026-11-17).
+		if (!Array.isArray(c) || !surLeGlobe(c[0], c[1])) continue;
 		return { lon: c[0], lat: c[1], parcelles: parcellesRetenues(b.plots) };
 	}
 	return null;

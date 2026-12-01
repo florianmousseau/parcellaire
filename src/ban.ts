@@ -216,11 +216,16 @@ const texte = (valeur: unknown, repli = ''): string =>
 const nombre = (valeur: unknown): number | null =>
 	typeof valeur === 'number' && Number.isFinite(valeur) ? valeur : null;
 
+const surLeGlobe = (lon: unknown, lat: unknown): lon is number =>
+	typeof lon === 'number' && typeof lat === 'number' && Math.abs(lon) <= 180 && Math.abs(lat) <= 90;
+
 function pointDe(brut: PointBrut | null | undefined): Point | null {
 	const c = brut?.coordinates;
 	if (!Array.isArray(c) || c.length < 2) return null;
 	const [lon, lat] = c;
-	if (typeof lon !== 'number' || typeof lat !== 'number') return null;
+	// `1e309` se lit Infinity, et un point hors du globe devient `null` une fois
+	// serialise dans la requete suivante : il ne sort pas d'ici (audit Codex du 2026-11-17).
+	if (!surLeGlobe(lon, lat)) return null;
 	return { lon, lat };
 }
 

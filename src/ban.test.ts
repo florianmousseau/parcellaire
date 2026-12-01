@@ -326,3 +326,18 @@ test('les voies voisines sont uniques et rangees par distance arrondie', async (
 		{ id: '94081_0002', nom: 'Rue B', metres: 49 }
 	]);
 });
+
+// 2026-11-17 (audit Codex, angle 4) : `1e309` se lisait Infinity et contaminait la requete suivante.
+test('une coordonnee infinie ou hors du globe ne fait pas un point', async () => {
+	const avant = globalThis.fetch;
+	const corps = (position: string) =>
+		`{"idVoie":"49007_1234","nomVoie":"Rue","position":{"coordinates":${position}},"commune":{"code":"49007","nom":"Angers"},"numeros":[]}`;
+	try {
+		for (const position of ['[1e309,47]', '[-0.55,95]', '[200,47]']) {
+			globalThis.fetch = (async () => new Response(corps(position))) as typeof fetch;
+			assert.equal((await voie('49007_1234'))?.point ?? null, null, position);
+		}
+	} finally {
+		globalThis.fetch = avant;
+	}
+});

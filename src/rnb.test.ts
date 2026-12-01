@@ -164,3 +164,16 @@ test('un batiment construit rend son point et ses parts, demande avec la cle ent
 		globalThis.fetch = avant;
 	}
 });
+
+// 2026-11-17 (audit Codex, angle 4) : un batiment au point infini ne se rend pas.
+test('un batiment dont le point est infini ou hors du globe est saute', async () => {
+	await avecLaReponse(
+		() =>
+			new Response(
+				'{"results":[{"status":"constructed","point":{"coordinates":[1e309,47]},"plots":[]},{"status":"constructed","point":{"coordinates":["2",47]},"plots":[]}]}'
+			),
+		async () => {
+			assert.equal(await batimentDeLAdresse('94081_7000_00012'), null);
+		}
+	);
+});
