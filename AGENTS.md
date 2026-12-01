@@ -5,7 +5,8 @@ the package is.
 
 ## What this repository is
 
-Fifteen pure modules, used in production by several sites. Two facts govern
+Seventeen modules used in production by several sites, all pure except
+`geste-navigateur`, which listens to a browser. Two facts govern
 everything below:
 
 - **It is a LIBRARY.** No component, no style, no route, no server. A change
