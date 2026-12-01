@@ -1,6 +1,6 @@
 {
 	"name": "parcellaire",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Public data for a French land parcel, and the drawing of its plan: Base Adresse Nationale, IGN cadastre, Referentiel National des Batiments, DGFiP and IGN map layers.",
 	"license": "MIT",
 	"author": "Florian Mousseau <florian.mousseau@gmail.com>",
@@ -36,6 +36,8 @@
 		"./fonds": "./dist/fonds.js",
 		"./francais": "./dist/francais.js",
 		"./geometrie": "./dist/geometrie.js",
+		"./geste": "./dist/geste.js",
+		"./geste-navigateur": "./dist/geste-navigateur.js",
 		"./lambert": "./dist/lambert.js",
 		"./plan": "./dist/plan.js",
 		"./reseau": "./dist/reseau.js",
