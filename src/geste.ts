@@ -27,6 +27,15 @@ export interface Geste {
 
 export const IMMOBILE: Geste = { tx: 0, ty: 0, k: 1 };
 
+/*
+ * L'ECHELLE EST CELLE DE LA PAGE. Les demi-largeurs offertes, en metres, du
+ * plus large au plus serre : celles de `vue.ts` par defaut, mais un plan de
+ * commune ou de zonage a les siennes, plus larges, et le rang `z` de son
+ * adresse se lit dans SON echelle. Lue dans la mauvaise, un pincement pour
+ * serrer elargissait de huit kilometres.
+ */
+export type Echelle = readonly number[];
+
 /** Le geste prolonge d'un glissement, en fractions du cadre. */
 export const glisse = (geste: Geste, dx: number, dy: number): Geste => ({
 	...geste,
@@ -43,9 +52,9 @@ export const glisse = (geste: Geste, dx: number, dy: number): Geste => ({
  */
 const MARGE = 1.5;
 
-const bornesDeK = (largeurMetres: number): readonly [number, number] => {
-	const plusLarge = 2 * (NIVEAUX[0] ?? 1600) * MARGE;
-	const plusSerre = (2 * (NIVEAUX.at(-1) ?? 25)) / MARGE;
+const bornesDeK = (largeurMetres: number, echelle: Echelle): readonly [number, number] => {
+	const plusLarge = 2 * (echelle[0] ?? 1600) * MARGE;
+	const plusSerre = (2 * (echelle.at(-1) ?? 25)) / MARGE;
 	return [largeurMetres / plusLarge, largeurMetres / plusSerre];
 };
 
@@ -61,9 +70,10 @@ export function agrandi(
 	facteur: number,
 	x: number,
 	y: number,
-	largeurMetres: number
+	largeurMetres: number,
+	echelle: Echelle = NIVEAUX
 ): Geste {
-	const [min, max] = bornesDeK(largeurMetres);
+	const [min, max] = bornesDeK(largeurMetres, echelle);
 	/* Un dessin servi deja hors de l'echelle ne doit pas rendre un intervalle
 	   vide : on garde au moins sa taille actuelle dans les bornes. */
 	const k = Math.min(Math.max(max, 1), Math.max(Math.min(min, 1), geste.k * facteur));
@@ -81,10 +91,10 @@ export function agrandi(
  * Le plus proche EN RAPPORT : d'un cran a l'autre les largeurs doublent, donc
  * ce qui separe deux crans est leur moyenne geometrique.
  */
-export function niveauLePlusProche(demiLargeurMetres: number): number {
+export function niveauLePlusProche(demiLargeurMetres: number, echelle: Echelle = NIVEAUX): number {
 	let meilleur = 0;
 	let ecart = Infinity;
-	NIVEAUX.forEach((demi, rang) => {
+	echelle.forEach((demi, rang) => {
 		const e = Math.abs(Math.log(demiLargeurMetres / demi));
 		if (e < ecart) {
 			ecart = e;
@@ -124,16 +134,21 @@ const INTENTION = 1.15;
  * un simple glissement garde donc le cran le plus proche du dessin servi, y
  * compris quand celui-ci avait ete cadre sur ses parcelles et non sur un cran.
  */
-export function vueDuGeste(cadre: Cadre, largeurMetres: number, geste: Geste): Vue {
+export function vueDuGeste(
+	cadre: Cadre,
+	largeurMetres: number,
+	geste: Geste,
+	echelle: Echelle = NIVEAUX
+): Vue {
 	const qx = (0.5 - geste.tx) / geste.k;
 	const qy = (0.5 - geste.ty) / geste.k;
-	const servi = niveauLePlusProche(largeurMetres / 2);
-	const montre = niveauLePlusProche(largeurMetres / geste.k / 2);
+	const servi = niveauLePlusProche(largeurMetres / 2, echelle);
+	const montre = niveauLePlusProche(largeurMetres / geste.k / 2, echelle);
 	let voisin = 0;
 	if (geste.k > INTENTION) voisin = 1;
 	else if (geste.k < 1 / INTENTION) voisin = -1;
 	const niveau =
-		montre === servi ? Math.min(NIVEAUX.length - 1, Math.max(0, servi + voisin)) : montre;
+		montre === servi ? Math.min(echelle.length - 1, Math.max(0, servi + voisin)) : montre;
 	return {
 		lon: cadre.ouest + qx * (cadre.est - cadre.ouest),
 		lat: cadre.nord - qy * (cadre.nord - cadre.sud),

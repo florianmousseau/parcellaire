@@ -88,3 +88,18 @@ test('un agrandissement leger ne change pas de cran, et le bout de l echelle tie
 	const auBout = vueDuGeste(CADRE, 50, agrandi(IMMOBILE, 1.2, 0.5, 0.5, 50));
 	assert.equal(NIVEAUX[auBout.niveau], 25);
 });
+
+test('une page qui a sa propre echelle y lit son rang et ses bornes', () => {
+	/* Un plan de commune : onze crans, de 25,6 km a 25 m de demi-largeur. */
+	const COMMUNE = [25_600, 12_800, 6_400, 3_200, 1_600, 800, 400, 200, 100, 50, 25];
+	/* 9 km servis, pinces 4 fois : 2,2 km montres, soit le cran de 800 m... dans
+	   CETTE echelle, au rang 5 et non au rang 1 de l echelle par defaut. */
+	const g = agrandi(IMMOBILE, 4, 0.5, 0.5, 9000, COMMUNE);
+	assert.equal(g.k, 4);
+	const vue = vueDuGeste(CADRE, 9000, g, COMMUNE);
+	assert.equal(vue.niveau, 5);
+	assert.equal(COMMUNE[vue.niveau], 800);
+	/* Et elle laisse elargir la ou l echelle par defaut butait. */
+	assert.equal(agrandi(IMMOBILE, 0.5, 0.5, 0.5, 9000, COMMUNE).k, 0.5);
+	assert.equal(niveauLePlusProche(9000, COMMUNE), 2);
+});

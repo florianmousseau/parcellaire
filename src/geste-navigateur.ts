@@ -24,7 +24,7 @@
  * navigateur garde le doigt pour faire defiler et annule le pointeur.
  */
 
-import { agrandi, glisse, IMMOBILE, type Geste } from './geste.ts';
+import { agrandi, glisse, IMMOBILE, type Echelle, type Geste } from './geste.ts';
 
 /** Sous ce deplacement, en pixels d'ecran, le geste est un clic. */
 const SEUIL = 5;
@@ -43,6 +43,8 @@ export interface Reglages {
 	readonly couches: readonly Couche[];
 	/** La largeur au sol du dessin servi, en metres : elle borne le zoom. */
 	readonly largeurMetres: number;
+	/** L'echelle de la page, si ce n'est pas celle de `vue.ts` : elle borne le zoom. */
+	readonly echelle?: Echelle;
 	/** Le selecteur de ce qui, sur le plan, garde son propre geste. */
 	readonly saufSur?: string;
 	/** Le geste s'est arrete. A l'appelant de charger la vue, ou de `remettre`. */
@@ -72,7 +74,7 @@ const ecart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
  * posee.
  */
 export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
-	const { couches, largeurMetres, saufSur, surFin } = reglages;
+	const { couches, largeurMetres, echelle, saufSur, surFin } = reglages;
 	let geste: Geste = IMMOBILE;
 	const doigts = new Map<number, Point>();
 	let origine: Point | null = null;
@@ -109,7 +111,7 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 		const p = enFraction({ x: e.clientX, y: e.clientY });
 		/* On lit le SENS, pas la quantite : le pas d'une molette change d'un
 		   appareil a l'autre, et un facteur proportionnel fait bondir un pave. */
-		geste = agrandi(geste, e.deltaY < 0 ? CRAN : 1 / CRAN, p.x, p.y, largeurMetres);
+		geste = agrandi(geste, e.deltaY < 0 ? CRAN : 1 / CRAN, p.x, p.y, largeurMetres, echelle);
 		poser();
 		clearTimeout(attente);
 		attente = setTimeout(finir, REPOS);
@@ -152,7 +154,7 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 				);
 				const facteur = ecart(ici, autre) / (ecart(avant, autre) || 1);
 				const p = enFraction(centreApres);
-				geste = agrandi(geste, facteur, p.x, p.y, largeurMetres);
+				geste = agrandi(geste, facteur, p.x, p.y, largeurMetres, echelle);
 			}
 		} else {
 			geste = glisse(
