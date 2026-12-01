@@ -1,6 +1,6 @@
 {
 	"name": "parcellaire",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Public data for a French land parcel, and the drawing of its plan: Base Adresse Nationale, IGN cadastre, Referentiel National des Batiments, DGFiP and IGN map layers.",
 	"license": "MIT",
 	"author": "Florian Mousseau <florian.mousseau@gmail.com>",

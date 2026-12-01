@@ -30,8 +30,16 @@ import { agrandi, glisse, IMMOBILE, type Echelle, type Geste } from './geste.ts'
 const SEUIL = 5;
 /** Ce qu'on attend, apres la derniere molette, avant de rendre le geste. */
 const REPOS = 320;
-/** Le pas d'un cran de molette. */
+/** Le pas d'un cran de molette, et le plus grand pas d'un seul evenement. */
 const CRAN = 1.2;
+/*
+ * UN PAVE TACTILE N'EST PAS UNE MOLETTE. Une molette envoie un evenement par
+ * cran, d'une centaine d'unites ; un pave en envoie des dizaines, de quelques
+ * unites chacun. Un pas fixe par evenement faisait 1,2 puissance 30 d'un seul
+ * balayage : le plan partait au bout de son echelle. Le pas suit donc la
+ * quantite, et un cran de molette entier reste 1,2.
+ */
+const PAR_UNITE = Math.log(CRAN) / 100;
 
 /** Ce que le pilote demande a une couche : un style ou ecrire la deformation. */
 export interface Couche {
@@ -107,11 +115,15 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 	};
 
 	const surMolette = (e: WheelEvent): void => {
-		e.preventDefault();
+		/* Un defilement purement horizontal ne demande aucun agrandissement. */
+		if (e.deltaY === 0) return;
 		const p = enFraction({ x: e.clientX, y: e.clientY });
-		/* On lit le SENS, pas la quantite : le pas d'une molette change d'un
-		   appareil a l'autre, et un facteur proportionnel fait bondir un pave. */
-		geste = agrandi(geste, e.deltaY < 0 ? CRAN : 1 / CRAN, p.x, p.y, largeurMetres, echelle);
+		const facteur = Math.min(CRAN, Math.max(1 / CRAN, Math.exp(-e.deltaY * PAR_UNITE)));
+		const voulu = agrandi(geste, facteur, p.x, p.y, largeurMetres, echelle);
+		/* En butee, le plan ne retient pas la molette : la page defile. */
+		if (voulu.k === geste.k) return;
+		e.preventDefault();
+		geste = voulu;
 		poser();
 		clearTimeout(attente);
 		attente = setTimeout(finir, REPOS);
@@ -133,6 +145,15 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 	const surMouvement = (e: PointerEvent): void => {
 		const avant = doigts.get(e.pointerId);
 		if (avant === undefined) return;
+		/*
+		 * UNE SOURIS SANS BOUTON NE GLISSE RIEN. Relachee hors de la carte avant
+		 * le seuil, donc avant la capture, son relachement n'arrive jamais ici ;
+		 * a son retour le plan suivait le simple survol.
+		 */
+		if (e.pointerType === 'mouse' && e.buttons === 0) {
+			surRelache(e);
+			return;
+		}
 		const ici: Point = { x: e.clientX, y: e.clientY };
 		if (!parti) {
 			if (origine === null || ecart(ici, origine) < SEUIL) return;
@@ -167,7 +188,7 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 		poser();
 	};
 
-	const surRelache = (e: PointerEvent): void => {
+	function surRelache(e: PointerEvent): void {
 		if (!doigts.delete(e.pointerId)) return;
 		if (doigts.size > 0) return;
 		origine = null;
@@ -179,7 +200,7 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 			glisseALInstant = false;
 		}, 0);
 		finir();
-	};
+	}
 
 	const surClic = (e: Event): void => {
 		if (glisseALInstant) {

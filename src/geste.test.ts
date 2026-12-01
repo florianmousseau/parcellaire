@@ -103,3 +103,14 @@ test('une page qui a sa propre echelle y lit son rang et ses bornes', () => {
 	assert.equal(agrandi(IMMOBILE, 0.5, 0.5, 0.5, 9000, COMMUNE).k, 0.5);
 	assert.equal(niveauLePlusProche(9000, COMMUNE), 2);
 });
+
+test('un dessin servi hors de l echelle ne saute pas de cran', () => {
+	/* 140 m servis, 70 de demi-largeur : entre les crans 100 et 50. Un pas de
+	   molette mene a 50, le premier plus serre, et non a 25. */
+	assert.equal(NIVEAUX[vueDuGeste(CADRE, 140, agrandi(IMMOBILE, 1.2, 0.5, 0.5, 140)).niveau], 50);
+	/* 150 m servis, 75 de demi-largeur : elargir mene a 100, non a 200. */
+	assert.equal(
+		NIVEAUX[vueDuGeste(CADRE, 150, agrandi(IMMOBILE, 1 / 1.2, 0.5, 0.5, 150)).niveau],
+		100
+	);
+});

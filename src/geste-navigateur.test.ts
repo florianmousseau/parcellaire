@@ -118,7 +118,7 @@ test('un geste parti d une commande du plan lui appartient', () => {
 
 test('la molette agrandit sous le curseur, retient la page, et finit au repos', async () => {
 	const b = monter();
-	const e = b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: -3 });
+	const e = b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: -100 });
 	assert.equal(e.defaultPrevented, true);
 	assert.match(b.couche.style.transform, /scale\(1\.2000\)/);
 	assert.equal(b.finis.length, 0);
@@ -141,4 +141,44 @@ test('une fois lachee, la carte n ecoute plus', () => {
 	b.envoyer('pointerdown', doigt(1, 200, 100));
 	b.envoyer('pointermove', doigt(1, 300, 100));
 	assert.equal(b.couche.style.transform, '');
+});
+
+test('un pave tactile avance a petits pas, un defilement horizontal ne zoome pas', () => {
+	const b = monter();
+	/* Trente evenements de 4 unites : 120 en tout, un peu plus d'un cran de
+	   molette, et non 1,2 puissance 30. */
+	for (let i = 0; i < 30; i++) b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: -4 });
+	const k = Number(/scale\(([\d.]+)\)/.exec(b.couche.style.transform)?.[1]);
+	assert.ok(k > 1.2 && k < 1.3, String(k));
+	const avant = b.couche.style.transform;
+	const e = b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: 0, deltaX: 40 });
+	assert.equal(e.defaultPrevented, false);
+	assert.equal(b.couche.style.transform, avant);
+	b.prise.lacher();
+});
+
+test('en butee de zoom, la molette rend la page a son defilement', () => {
+	const b = monter();
+	/* 400 m servis : la butee large est a 4 800 m, douze fois plus. */
+	let dernier = b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: 100 });
+	for (let i = 0; i < 20; i++) {
+		dernier = b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: 100 });
+	}
+	assert.equal(dernier.defaultPrevented, false);
+	b.prise.lacher();
+});
+
+test('une souris revenue sans bouton ne fait pas suivre le plan', () => {
+	const b = monter();
+	const souris = (x: number, y: number, buttons: number): object => ({
+		...doigt(1, x, y),
+		pointerType: 'mouse',
+		buttons
+	});
+	b.envoyer('pointerdown', souris(200, 100, 1));
+	/* Relachee dehors avant le seuil : aucun pointerup n'arrive. Elle revient. */
+	b.envoyer('pointermove', souris(320, 160, 0));
+	b.envoyer('pointermove', souris(340, 170, 0));
+	assert.equal(b.couche.style.transform, '');
+	assert.equal(b.finis.length, 0);
 });
