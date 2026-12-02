@@ -77,6 +77,26 @@ test('sous le seuil, le geste est un clic : rien ne bouge, rien ne finit, le cli
 	assert.equal(b.envoyer('click', {}).defaultPrevented, false);
 });
 
+test('un doigt qui derive de 10 pixels en tapant tape encore, une souris glisse deja', () => {
+	const tape = monter();
+	tape.envoyer('pointerdown', doigt(1, 200, 100));
+	tape.envoyer('pointermove', doigt(1, 208, 106));
+	tape.envoyer('pointerup', doigt(1, 208, 106));
+	assert.equal(tape.finis.length, 0);
+	assert.equal(tape.envoyer('click', {}).defaultPrevented, false);
+
+	const souris = monter();
+	const bouton = (x: number, y: number): object => ({
+		...doigt(1, x, y),
+		pointerType: 'mouse',
+		buttons: 1
+	});
+	souris.envoyer('pointerdown', bouton(200, 100));
+	souris.envoyer('pointermove', bouton(208, 106));
+	souris.envoyer('pointerup', bouton(208, 106));
+	assert.equal(souris.finis.length, 1);
+});
+
 test("le clic qui suit un deplacement est annule, le suivant ne l'est plus", async () => {
 	const b = monter();
 	b.envoyer('pointerdown', doigt(1, 200, 100));

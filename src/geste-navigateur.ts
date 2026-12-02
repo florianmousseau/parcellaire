@@ -26,8 +26,15 @@
 
 import { agrandi, glisse, IMMOBILE, type Echelle, type Geste } from './geste.ts';
 
-/** Sous ce deplacement, en pixels d'ecran, le geste est un clic. */
-const SEUIL = 5;
+/*
+ * SOUS CE DEPLACEMENT, EN PIXELS D'ECRAN, LE GESTE EST UN CLIC. Un doigt qui
+ * tape glisse de 5 a 10 pixels avant de se lever : a 5, une parcelle tapee
+ * sur telephone deplacait le plan au lieu de s'ouvrir (mesure du 2026-12-02).
+ * La souris, elle, ne tremble pas.
+ */
+const SEUIL_SOURIS = 5;
+const SEUIL_DOIGT = 12;
+const seuilDe = (type: string): number => (type === 'mouse' ? SEUIL_SOURIS : SEUIL_DOIGT);
 /** Ce qu'on attend, apres la derniere molette, avant de rendre le geste. */
 const REPOS = 320;
 /** Le pas d'un cran de molette, et le plus grand pas d'un seul evenement. */
@@ -156,7 +163,7 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 		}
 		const ici: Point = { x: e.clientX, y: e.clientY };
 		if (!parti) {
-			if (origine === null || ecart(ici, origine) < SEUIL) return;
+			if (origine === null || ecart(ici, origine) < seuilDe(e.pointerType)) return;
 			parti = true;
 		}
 		glisseALInstant = true;
