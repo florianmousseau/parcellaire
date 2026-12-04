@@ -147,6 +147,21 @@ test('la molette agrandit sous le curseur, retient la page, et finit au repos', 
 	assert.ok(Math.abs((b.finis[0]?.k ?? 0) - 1.2) < 1e-9);
 });
 
+// Audit Codex du 2026-12-03 : le repos de la molette expirait au milieu d'un glissement.
+test('un glissement qui suit la molette garde la fin pour le relachement', async () => {
+	const b = monter();
+	b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: -100 });
+	b.envoyer('pointerdown', doigt(1, 200, 100));
+	b.envoyer('pointermove', doigt(1, 300, 150));
+	await new Promise((fait) => setTimeout(fait, 400));
+	assert.equal(b.finis.length, 0, 'aucune vue intermediaire pendant le glissement');
+	b.envoyer('wheel', { clientX: 300, clientY: 150, deltaY: -100 });
+	await new Promise((fait) => setTimeout(fait, 400));
+	assert.equal(b.finis.length, 0, 'une molette pendant le glissement ne finit rien');
+	b.envoyer('pointerup', doigt(1, 300, 150));
+	assert.equal(b.finis.length, 1);
+});
+
 test('la souris ne traine pas un lien, et un bouton droit ne deplace rien', () => {
 	const b = monter();
 	assert.equal(b.envoyer('dragstart', {}).defaultPrevented, true);
