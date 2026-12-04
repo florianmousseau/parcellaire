@@ -117,8 +117,11 @@ export function dessiner(
 	);
 	const latitudes = parcelles.flatMap((p) => p.contour.flatMap((a) => a.map(([, lat]) => lat)));
 	if (latitudes.length === 0 && cadreImpose === undefined) return null;
+	// Un cadre impose fixe sa propre latitude : prise sur les sommets charges,
+	// une reponse partielle du cadastre changeait les proportions du meme cadre
+	// et la largeur au sol que lit le zoom.
 	const latMoyenne =
-		latitudes.length === 0 && cadreImpose !== undefined
+		cadreImpose !== undefined
 			? (cadreImpose.sud + cadreImpose.nord) / 2
 			: latitudes.reduce((s, v) => s + v, 0) / latitudes.length;
 	const kx = Math.cos((latMoyenne * Math.PI) / 180);

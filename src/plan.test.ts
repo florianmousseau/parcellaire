@@ -53,6 +53,18 @@ test('un cadre impose se dessine sans parcelle, avec le bati seul', () => {
 	assert.ok(dessin.largeurMetres > 0);
 });
 
+// Audit Codex du 2026-12-03 : une reponse partielle du cadastre deformait le meme cadre.
+test('un cadre impose garde ses proportions avec ou sans parcelles', () => {
+	const cadre: Cadre = { ouest: 2.38, sud: 48.78, est: 2.39, nord: 48.79 };
+	const vide = dessiner([], '', [], cadre);
+	const loin = dessiner([carre('a', 2.385, 60, 0.001)], 'a', [], cadre);
+	assert.ok(vide && loin);
+	assert.deepEqual(
+		[loin.largeur, loin.hauteur, loin.largeurMetres],
+		[vide.largeur, vide.hauteur, vide.largeurMetres]
+	);
+});
+
 test('la cible passe au premier plan', () => {
 	const dessin = dessiner(
 		[carre('a', 2.38, 48.78, 0.001), carre('cible', 2.381, 48.781, 0.001)],
