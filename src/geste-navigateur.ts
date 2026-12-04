@@ -133,7 +133,8 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 		geste = voulu;
 		poser();
 		clearTimeout(attente);
-		attente = setTimeout(finir, REPOS);
+		/* Pendant un glissement, la fin appartient au relachement. */
+		if (!parti) attente = setTimeout(finir, REPOS);
 	};
 
 	const surAppui = (e: PointerEvent): void => {
@@ -146,8 +147,19 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 			parti = false;
 		}
 		/* Un second doigt est un pincement : il n'attend aucun seuil. */
-		if (doigts.size === 2) parti = true;
+		if (doigts.size === 2) partir();
 	};
+
+	/*
+	 * UN DEPLACEMENT QUI COMMENCE PREND LA FIN DU GESTE. Le repos d'une molette
+	 * donnee juste avant courait encore : il expirait au milieu du glissement,
+	 * `surFin` demandait une vue intermediaire, puis une seconde au relachement
+	 * (audit Codex du 2026-12-03).
+	 */
+	function partir(): void {
+		parti = true;
+		clearTimeout(attente);
+	}
 
 	const surMouvement = (e: PointerEvent): void => {
 		const avant = doigts.get(e.pointerId);
@@ -164,7 +176,7 @@ export function suivreLeGeste(carte: HTMLElement, reglages: Reglages): Prise {
 		const ici: Point = { x: e.clientX, y: e.clientY };
 		if (!parti) {
 			if (origine === null || ecart(ici, origine) < seuilDe(e.pointerType)) return;
-			parti = true;
+			partir();
 		}
 		glisseALInstant = true;
 		carte.setPointerCapture(e.pointerId);
