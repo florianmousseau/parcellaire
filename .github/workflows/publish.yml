@@ -27,9 +27,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # `refs/tags/` and not the bare name: a branch named like the version
+        # would otherwise be checked out and published. Full history, so the
+        # next step can see main.
         with:
-          ref: ${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
           persist-credentials: false
+
+      # A tag pushed on a side branch never went through the gate of main.
+      - name: the tagged commit is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$(git rev-parse HEAD) is not on main - publish a tag cut from main."
+            exit 1
+          fi
 
       # No `registry-url`: it writes an .npmrc carrying an auth line, which is
       # precisely what stops npm from reaching for OIDC.
