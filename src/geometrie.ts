@@ -48,9 +48,16 @@ export function anneauxDe(geometrie: Geometrie | null | undefined): Contour {
 const estUnAnneau = (anneau: unknown): anneau is [number, number][] =>
 	Array.isArray(anneau) && anneau.length >= 3 && anneau.every(estUnSommet);
 
+/* Un trou dont un sommet est illisible n'est pas un trou de moins : l'enclave
+   passerait pour du terrain. Il emporte le polygone entier. */
+const aUnSommetIllisible = (anneau: unknown): boolean =>
+	Array.isArray(anneau) && !anneau.every(estUnSommet);
+
 /* Un exterieur rejete emporte ses trous : seuls, ils deviendraient le terrain. */
 const anneauxDuPolygone = ([exterieur, ...trous]: unknown[]): Contour =>
-	estUnAnneau(exterieur) ? [exterieur, ...trous.filter(estUnAnneau)].map(referme) : [];
+	estUnAnneau(exterieur) && !trous.some(aUnSommetIllisible)
+		? [exterieur, ...trous.filter(estUnAnneau)].map(referme)
+		: [];
 
 const referme = (anneau: [number, number][]): [number, number][] => {
 	const [premier] = anneau;
