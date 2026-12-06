@@ -36,6 +36,10 @@ test('un prefixe de commune fusionnee est garde tel quel', () => {
 test('une reference d une autre commune ne se rattache pas a la page', () => {
 	assert.equal(parcelleDeclaree('940810   AB0123', '75106'), null);
 	assert.equal(parcelleDeclaree('750107   AB0049', '75106'), null);
+	// "33063" contient "306" : Bordeaux ne se rattache pas a Merignac.
+	assert.equal(parcelleDeclaree('33063000BQ0134', '33306'), null);
+	assert.equal(parcelleDeclaree('330630   BQ0134', '33306'), null);
+	assert.equal(parcelleDeclaree('330630   BQ0134', '33063'), '33063000BQ0134');
 });
 
 test('une forme qui n est pas une reference ne rend rien', () => {

@@ -167,6 +167,19 @@ export function parcellesDesAutresNumeros(
 	return [...voisines];
 }
 
+/*
+ * La tete se compare a sa place, jamais par inclusion : "33063" contient "306",
+ * et une reference de Bordeaux se rattachait a la page de Merignac. Deux formes
+ * en six signes, le chiffre de direction avant ou apres la commune
+ * ("750106", "313950"), et l'INSEE seul en cinq.
+ */
+function teteDeLaCommune(tete: string, insee: string): boolean {
+	if (tete.length === 5) return tete === insee;
+	if (tete.length !== 6 || !tete.startsWith(insee.slice(0, 2))) return false;
+	const commune = insee.slice(2);
+	return tete.slice(3) === commune || tete.slice(2, 5) === commune;
+}
+
 export function parcelleDeclaree(brut: unknown, insee: string): string | null {
 	if (typeof brut !== 'string' || brut.length < 9 || insee.length !== 5) return null;
 	const queue = brut.slice(-9);
@@ -177,7 +190,7 @@ export function parcelleDeclaree(brut: unknown, insee: string): string | null {
 	 * plutot que de se rattacher a la page.
 	 */
 	const tete = brut.slice(0, -9).trim();
-	if (!tete.startsWith(insee.slice(0, 2)) || !tete.includes(insee.slice(2))) return null;
+	if (!teteDeLaCommune(tete, insee)) return null;
 	const prefixe = queue.slice(0, 3);
 	const reste = queue.slice(3);
 	if (!/^[0-9A-Z]{2}\d{4}$/.test(reste)) return null;
