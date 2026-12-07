@@ -2,7 +2,9 @@
  * La Base Adresse Nationale, qui donne la maille du site.
  *
  * Deux APIs distinctes, et confondre leurs adresses coute une heure :
- *   - `api-adresse.data.gouv.fr` GEOCODE du texte libre. Elle sert la recherche.
+ *   - `data.geopf.fr/geocodage` GEOCODE du texte libre, a l'endroit et a
+ *     l'envers. Elle sert la recherche. `api-adresse.data.gouv.fr` en est le
+ *     domaine retire : la meme API, sur la Geoplateforme.
  *   - `plateforme.adresse.data.gouv.fr/lookup/<id>` rend un OBJET complet, avec
  *     ses enfants. Elle sert les pages. Le prefixe `/api/` n'existe pas : il
  *     rend une page HTML d'erreur en 404, pas du JSON.
@@ -16,8 +18,8 @@ import { nomDeLaCommune } from './arrondissements.ts';
 import { lire, tableauDe, JOUR } from './reseau.ts';
 
 const LOOKUP = 'https://plateforme.adresse.data.gouv.fr/lookup';
-const GEOCODE = 'https://api-adresse.data.gouv.fr/search';
-const INVERSE = 'https://api-adresse.data.gouv.fr/reverse';
+const GEOCODE = 'https://data.geopf.fr/geocodage/search';
+const INVERSE = 'https://data.geopf.fr/geocodage/reverse';
 
 export interface Point {
 	readonly lon: number;
@@ -374,7 +376,7 @@ export interface VoieProche {
  * numero d'en face.
  */
 export async function chercherVoieAuPoint(lon: number, lat: number): Promise<VoieProche | null> {
-	const url = `https://api-adresse.data.gouv.fr/reverse/?lon=${String(lon)}&lat=${String(lat)}`;
+	const url = `${INVERSE}/?lon=${String(lon)}&lat=${String(lat)}`;
 	const premier = featuresDe(await json(url))[0] as
 		{ properties?: Record<string, unknown> } | undefined;
 	const p = premier?.properties;
