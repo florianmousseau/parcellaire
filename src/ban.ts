@@ -233,14 +233,17 @@ function pointDe(brut: PointBrut | null | undefined): Point | null {
 
 /*
  * UN 200 SANS `features` EST UNE PANNE, pas une recherche vide : un contrat
- * change en amont doit se voir, pas vider la recherche en silence. Seul le 404
- * dit « rien ».
+ * change en amont doit se voir, pas vider la recherche en silence. Le
+ * geocodeur dit « rien » par un 200 aux `features` vides ; son 404 est une
+ * route absente, donc une panne aussi. Seul le lookup lit le 404 comme « rien ».
  */
 /* Le 404, distinct d'un corps JSON `null` servi en 200, qui reste une panne. */
 const INTROUVABLE = Symbol('introuvable');
 
-const featuresDe = (brut: unknown): unknown[] =>
-	brut === INTROUVABLE ? [] : tableauDe(brut, 'features', 'Base Adresse Nationale');
+function featuresDe(brut: unknown): unknown[] {
+	if (brut === INTROUVABLE) throw new Error('Base Adresse Nationale : HTTP 404 sur le geocodeur');
+	return tableauDe(brut, 'features', 'Base Adresse Nationale');
+}
 
 /* Une fiche introuvable se lit `null`, comme avant. */
 const lookup = (brut: unknown): unknown => (brut === INTROUVABLE ? null : brut);
