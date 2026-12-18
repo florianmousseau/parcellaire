@@ -144,11 +144,32 @@ test('un 200 sans features est une panne, pas une recherche vide', async () => {
 	}
 });
 
-test('un 404 de la recherche reste une recherche vide', async () => {
+test('la recherche et le geocodage inverse vont a la Geoplateforme, plus au domaine retire', async () => {
+	const avant = globalThis.fetch;
+	const hotes: string[] = [];
+	globalThis.fetch = (async (url: string | URL | Request) => {
+		hotes.push(new URL(String(url instanceof Request ? url.url : url)).host);
+		return Response.json({ features: [] });
+	}) as typeof fetch;
+	try {
+		await chercher('rue de la paix');
+		await chercherVoieAuPoint(2.35, 48.85);
+		await voiesVoisines(2.35, 48.85);
+		assert.deepEqual([...new Set(hotes)], ['data.geopf.fr']);
+	} finally {
+		globalThis.fetch = avant;
+	}
+});
+
+// Le geocodeur rend 200 et des `features` vides quand rien ne repond : son 404
+// est une route absente, qui ne doit pas se lire comme zero resultat.
+test('un 404 du geocodeur est une panne, pas une recherche vide', async () => {
 	const avant = globalThis.fetch;
 	globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
 	try {
-		assert.deepEqual(await chercher('rue de la paix'), []);
+		await assert.rejects(chercher('rue de la paix'), /HTTP 404/);
+		await assert.rejects(chercherVoieAuPoint(2.35, 48.85), /HTTP 404/);
+		await assert.rejects(voiesVoisines(2.35, 48.85), /HTTP 404/);
 	} finally {
 		globalThis.fetch = avant;
 	}
