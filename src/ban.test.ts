@@ -146,16 +146,27 @@ test('un 200 sans features est une panne, pas une recherche vide', async () => {
 
 test('la recherche et le geocodage inverse vont a la Geoplateforme, plus au domaine retire', async () => {
 	const avant = globalThis.fetch;
-	const hotes: string[] = [];
-	globalThis.fetch = (async (url: string | URL | Request) => {
-		hotes.push(new URL(String(url instanceof Request ? url.url : url)).host);
-		return Response.json({ features: [] });
-	}) as typeof fetch;
+	const routes: string[][] = [];
+	const appel = async (lire: () => Promise<unknown>) => {
+		const lues: string[] = [];
+		routes.push(lues);
+		globalThis.fetch = (async (url: string | URL | Request) => {
+			const u = new URL(String(url instanceof Request ? url.url : url));
+			lues.push(u.host + u.pathname);
+			return Response.json({ features: [] });
+		}) as typeof fetch;
+		await lire();
+	};
 	try {
-		await chercher('rue de la paix');
-		await chercherVoieAuPoint(2.35, 48.85);
-		await voiesVoisines(2.35, 48.85);
-		assert.deepEqual([...new Set(hotes)], ['data.geopf.fr']);
+		// Chaque fonction, sa route : un test sur l'hote seul restait vert routes interverties (relecture Codex de la PR 66).
+		await appel(() => chercher('rue de la paix'));
+		await appel(() => chercherVoieAuPoint(2.35, 48.85));
+		await appel(() => voiesVoisines(2.35, 48.85));
+		assert.deepEqual(routes, [
+			['data.geopf.fr/geocodage/search/'],
+			['data.geopf.fr/geocodage/reverse/'],
+			['data.geopf.fr/geocodage/reverse/']
+		]);
 	} finally {
 		globalThis.fetch = avant;
 	}
