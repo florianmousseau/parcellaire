@@ -19,6 +19,13 @@ updates:
         update-types:
           - minor
           - patch
+    # typescript 7 : typescript-eslint 8 demande un typescript < 6.1, et la
+    # gate de la PR #78 tombe (mesure le 2026-12-21, meme arbre qu'edifiable
+    # #1308). Il revient a la main quand ses lecteurs le declarent.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     commit-message:
       prefix: chore
 
