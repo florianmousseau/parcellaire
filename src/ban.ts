@@ -431,10 +431,14 @@ export async function voiesVoisines(lon: number, lat: number): Promise<Voisine[]
 		const id = texte(p.id).split('_').slice(0, 2).join('_');
 		const nom = texte(p.street, texte(p.name));
 		const metres = nombre(p.distance) ?? 0;
-		if (id === '' || nom === '' || vues.has(id)) continue;
-		vues.set(id, { id, nom, metres: Math.round(metres) });
+		if (id === '' || nom === '') continue;
+		// La plus proche adresse de la voie fait sa distance, quel que soit l'ordre de la reponse (audit Codex du 2026-12-21).
+		const vue = vues.get(id);
+		if (vue === undefined || metres < vue.metres) vues.set(id, { id, nom, metres });
 	}
-	return [...vues.values()].sort((a, b) => a.metres - b.metres);
+	return [...vues.values()]
+		.map((v) => ({ ...v, metres: Math.round(v.metres) }))
+		.sort((a, b) => a.metres - b.metres);
 }
 
 export interface Trouvaille {

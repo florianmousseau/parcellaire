@@ -345,7 +345,8 @@ test('la voie au point se tire de l adresse la plus proche, nommee par son arron
 	});
 });
 
-test('les voies voisines sont uniques et rangees par distance arrondie', async () => {
+// Audit Codex du 2026-12-21 : la premiere adresse lue faisait la distance de sa voie, pas la plus proche.
+test('les voies voisines sont uniques, a la distance de leur plus proche adresse, rangees par distance arrondie', async () => {
 	const adresse = (id: string, street: string, distance: number) => ({
 		properties: { id, street, distance }
 	});
@@ -359,8 +360,18 @@ test('les voies voisines sont uniques et rangees par distance arrondie', async (
 	);
 	assert.deepEqual(rendu, [
 		{ id: '94081_0001', nom: 'Rue A', metres: 12 },
-		{ id: '94081_0002', nom: 'Rue B', metres: 49 }
+		{ id: '94081_0002', nom: 'Rue B', metres: 30 }
 	]);
+	// L'ordre de la reponse ne change rien.
+	const { rendu: permute } = await avecAdresses(
+		[
+			adresse('94081_0002_00012', 'Rue B', 30.2),
+			adresse('94081_0001_00003', 'Rue A', 12.4),
+			adresse('94081_0002_00010', 'Rue B', 48.6)
+		],
+		() => voiesVoisines(2.39, 48.79)
+	);
+	assert.deepEqual(permute, rendu);
 });
 
 // 2026-11-17 (audit Codex, angle 4) : `1e309` se lisait Infinity et contaminait la requete suivante.
