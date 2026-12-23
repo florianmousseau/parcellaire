@@ -56,6 +56,15 @@ const rattachement = rattacherLaParcelle(null, autour, lon, lat, null);
 const plan = rattachement ? dessiner(autour, rattachement.parcelle.idu) : null;
 ```
 
+## Used by
+
+Four sites depend on this package in production:
+
+- [aucadastre.fr](https://aucadastre.fr): the cadastral plan and the public data of a French parcel.
+- [edifiable.fr](https://edifiable.fr): the planning rules that apply to a French parcel.
+- [murparmur.fr](https://murparmur.fr): the buildings held by French property funds.
+- [everytownland.com](https://everytownland.com): Irish townlands, drawn with the `geometrie` and `plan` modules.
+
 ## Gate
 
 ```bash
